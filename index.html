@@ -330,12 +330,96 @@ footer .name .ch:hover{transform:translateY(-14%);color:var(--accent)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
 }
+
+/* ---------- ABERTURA (padrão OFFSET) ---------- */
+.intro{position:fixed;inset:0;z-index:9999;--h:56%;animation:inSeg 0s 9s forwards}
+.intro-on body{overflow:hidden}
+.intro-m{position:absolute;left:0;right:0;transition:transform 1s cubic-bezier(.76,0,.24,1)}
+.intro-m.cima{top:0;height:calc(var(--h) + 1px);background:radial-gradient(120% 90% at 50% 100%,#fbfaf6 0%,#eef0f4 60%,#e2e6ee 100%);overflow:hidden}
+.intro-m.baixo{top:var(--h);bottom:0;background:radial-gradient(120% 120% at 50% 0%,#1b2552 0%,#121a40 50%,#0b1130 100%)}
+.intro-sol{position:absolute;left:50%;bottom:-130px;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:radial-gradient(circle,rgba(240,188,46,.38),rgba(240,188,46,0) 62%);animation:inSol 2.2s cubic-bezier(.22,1,.36,1) both}
+.intro-logo{position:absolute;left:50%;bottom:clamp(60px,10svh,90px);width:clamp(104px,15vw,150px);height:auto;transform:translateX(-50%);overflow:visible}
+.intro-logo path{fill:none;stroke-width:15;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1}
+.intro-logo .p{stroke:#0F1636;animation:inTraco 1.3s .35s cubic-bezier(.65,0,.35,1) forwards}
+.intro-logo .l{stroke:#F0BC2E;animation:inTraco 1.3s .85s cubic-bezier(.65,0,.35,1) forwards}
+.intro-relevo{position:absolute;left:50%;bottom:0;width:min(80vw,580px);height:70px;transform:translateX(-50%);overflow:visible}
+.intro-relevo path{fill:none;stroke:#0F1636;stroke-width:1.3;opacity:.5;vector-effect:non-scaling-stroke}
+.intro-relevo path.o{stroke:#d9a520;stroke-width:1.8;opacity:1}
+.intro-hz{position:absolute;left:50%;top:var(--h);width:min(80vw,580px);height:3px;margin-top:-1.5px;border-radius:3px;overflow:hidden;background:rgba(240,188,46,.22);transform:translateX(-50%) scaleX(0);animation:inLinha .9s .1s cubic-bezier(.22,1,.36,1) forwards}
+.intro-carga{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#b8860b,#F0BC2E 45%,#ffe7a0 60%,#F0BC2E 75%,#b8860b)}
+.intro-marca{position:absolute;left:0;right:0;top:clamp(26px,6svh,56px);margin:0;text-align:center;color:#f4f5f8}
+.intro-palavra{display:block;overflow:hidden;padding:.08em 0 .04em;font:800 clamp(30px,6vw,78px)/.95 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+.intro-palavra span{display:inline-block;transform:translateY(110%);animation:inSobe .9s .3s cubic-bezier(.22,1,.36,1) forwards}
+.intro-palavra.b span{color:#F0BC2E;animation-delay:.42s}
+.intro-serv{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:0 14px;font:500 clamp(10px,1.3vw,12px)/1 var(--text);letter-spacing:.28em;text-transform:uppercase;color:rgba(244,245,248,.72);opacity:0;animation:inAparece .8s .9s ease forwards}
+.intro-serv i{width:5px;height:5px;background:#F0BC2E;transform:rotate(45deg)}
+.intro-status{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));margin:0;text-align:center;font:500 12px/1 var(--text);letter-spacing:.24em;text-transform:uppercase;color:rgba(244,245,248,.75)}
+.intro-status b{font-weight:600;color:#F0BC2E;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.2em;text-align:left;letter-spacing:.08em}
+.intro.sai{pointer-events:none}
+.intro.sai .intro-m.cima{transform:translateY(-100%)}
+.intro.sai .intro-m.baixo{transform:translateY(100%)}
+.intro.sai .intro-hz{opacity:0;transition:opacity .3s ease}
+.intro-visto .intro *{animation-duration:.01s!important;animation-delay:0s!important}
+@keyframes inSeg{to{visibility:hidden;opacity:0}}
+@keyframes inSol{from{transform:translateY(120px);opacity:0}}
+@keyframes inTraco{to{stroke-dashoffset:0}}
+@keyframes inLinha{to{transform:translateX(-50%) scaleX(1)}}
+@keyframes inSobe{to{transform:none}}
+@keyframes inAparece{to{opacity:1}}
+@media (max-width:860px){.intro-serv{letter-spacing:.14em;gap:8px;font-size:10px}.intro-serv i{width:4px;height:4px}}
+@media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important}.intro-m{transition:opacity .4s ease!important}.intro.sai .intro-m{transform:none!important;opacity:0}}
 </style>
 </head>
 <body>
 <a class="skip" href="#servicos">Pular para o conteúdo</a>
 <div class="cur" id="cur" aria-hidden="true"><i class="dot"></i><span></span></div>
 
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-m cima"><div class="intro-sol"></div>
+    <svg class="intro-logo" viewBox="0 0 150 150"><path class="p" pathLength="1" d="M35 106V47l41-24 42 24v26L77 96"/><path class="l" pathLength="1" d="M53 49v60l23 13 42-24V84"/></svg>
+    <svg class="intro-relevo" id="introRelevo" viewBox="0 0 580 70" preserveAspectRatio="none"><path/><path/><path class="o"/></svg></div>
+  <div class="intro-m baixo">
+    <p class="intro-marca"><span class="intro-palavra a"><span>Pinheiro</span></span><span class="intro-palavra b"><span>Locações</span></span>
+      <small class="intro-serv"><span>Terraplenagem</span><i></i><span>Máquinas</span><i></i><span>Caminhões</span></small></p>
+    <p class="intro-status"><span id="introTxt">Ligando as máquinas</span> <b id="introPct">0%</b></p></div>
+  <div class="intro-hz"><span class="intro-carga" id="introCarga"></span></div>
+</div>
+<script>
+/* Abertura padrão OFFSET (mesmo estilo do Shopping Guaratiba e do Sorriso Baiano).
+   O símbolo da Pinheiro se desenha sobre o horizonte; o relevo acima da linha vai sendo nivelado
+   conforme a página carrega, e a linha do horizonte é a barra de carregamento. Quem já viu na visita recebe só um respiro. */
+(function(){"use strict";
+var raiz=document.documentElement,intro=document.getElementById("intro");if(!intro)return;
+var visto=false;try{visto=sessionStorage.getItem("plIntro")==="1"}catch(_){}
+var reduz=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(visto)raiz.classList.add("intro-visto");raiz.classList.add("intro-on");
+var carga=document.getElementById("introCarga"),pct=document.getElementById("introPct"),txt=document.getElementById("introTxt"),
+    rel=[].slice.call(document.querySelectorAll("#introRelevo path"));
+var inicio=Date.now(),minimo=visto?500:reduz?900:3400,limite=visto?4000:7500;
+var etapas=3,feitas=0,real=0,mostrado=0,acabou=false;
+function conta(){feitas++;real=Math.min(1,feitas/etapas)}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(conta,conta);
+var pagina=new Promise(function(ok){if(document.readyState==="complete"){conta();ok()}else addEventListener("load",function(){conta();ok()},{once:true})});
+var foto=new Promise(function(ok){function v(){var i=document.getElementById("hero-img");if(!i){conta();return ok()}
+  (i.decode?i.decode():Promise.resolve()).catch(function(){}).then(function(){conta();ok()})}
+  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",v,{once:true}):v()});
+var frases=[[0,"Ligando as máquinas"],[1300,"Abrindo o terreno"],[2300,"Nivelando"]];
+if(!visto&&!reduz)frases.forEach(function(f){setTimeout(function(){if(!acabou)txt.textContent=f[1]},f[0])});
+/* relevo: três linhas de colinas que achatam com o progresso */
+var pk=[[[.2,.11,1],[.52,.09,.7],[.8,.12,.9]],[[.34,.1,.8],[.66,.13,1]],[[.12,.08,.6],[.45,.12,1],[.9,.07,.5]]];
+function relevo(p,t){var a=Math.pow(1-p,1.4);rel.forEach(function(el,i){var d="";for(var k=0;k<=58;k++){var u=k/58,h=0,e=Math.pow(Math.sin(Math.PI*u),1.3);
+  pk[i].forEach(function(q){var z=(u-q[0])/q[1];h+=q[2]*Math.exp(-z*z)});h+=.08*Math.sin(u*19+t*1.4+i*2);
+  var y=70-i*6-a*e*Math.max(0,h)*(52-i*10);d+=(k?"L":"M")+(u*580).toFixed(1)+" "+Math.min(70,y).toFixed(1)}el.setAttribute("d",d)})}
+(function passo(){if(acabou)return;mostrado+=(real-mostrado)*.12;if(real-mostrado<.004)mostrado=real;
+  var t=Math.min(1,(Date.now()-inicio)/minimo),p=Math.min(mostrado,.1+t*.9);
+  carga.style.setProperty("--p",p.toFixed(3));pct.textContent=Math.round(p*100)+"%";relevo(p,(Date.now()-inicio)/1000);requestAnimationFrame(passo)})();
+var espera=function(ms){return new Promise(function(ok){setTimeout(ok,ms)})};
+Promise.race([Promise.all([pagina,foto,espera(minimo)]),espera(limite)]).then(function(){
+  acabou=true;carga.style.setProperty("--p","1");pct.textContent="100%";txt.textContent="Bem-vindo";relevo(1,0);
+  setTimeout(function(){intro.classList.add("sai");raiz.classList.remove("intro-on");try{sessionStorage.setItem("plIntro","1")}catch(_){}
+    window.__introFim=true;dispatchEvent(new Event("intro:fim"));setTimeout(function(){intro.remove()},1100)},visto?120:450)});
+})();
+</script>
 <nav class="nav" id="nav" aria-label="Principal">
   <a class="mark" href="#topo" aria-label="Pinheiro Locações, início"><span class="logo-chip"><svg class="logo" viewBox="0 0 150 150" aria-hidden="true"><path class="p" pathLength="1" d="M35 106V47l41-24 42 24v26L77 96"/><path class="l" pathLength="1" d="M53 49v60l23 13 42-24V84"/></svg></span><b>Pinheiro Locações</b></a>
   <a class="lk" href="#servicos"><span>Serviços</span><span aria-hidden="true">Serviços</span></a>
@@ -583,6 +667,7 @@ if(G&&!reduce&&window.Lenis){
   lenis=new Lenis({lerp:.09,wheelMultiplier:1,smoothWheel:true});
   lenis.on('scroll',ScrollTrigger.update);
   gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
+  if(!window.__introFim&&document.getElementById('intro')){lenis.stop();addEventListener('intro:fim',()=>lenis.start(),{once:true})}
 }
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');const el=id==='#topo'?document.body:$(id);if(!el)return;e.preventDefault();
   if(lenis)lenis.scrollTo(id==='#topo'?0:el,{duration:1.6,easing:t=>1-Math.pow(1-t,4)});else el.scrollIntoView({behavior:reduce?'auto':'smooth'});}));
@@ -647,7 +732,7 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.target===hero)heroVis=e.isInter
 new IntersectionObserver(es=>es.forEach(e=>flatVis=e.isIntersecting)).observe(fc);
 function drawAll(now){const t=reduce?0:(now-t0)/1000;drawRidges(t);drawFlat(t)}
 function frame(now){const t=(now-t0)/1000;
-  if(introStart===null)introStart=now;const k=Math.min(1,(now-introStart-250)/1700);intro=k<=0?0:1-Math.pow(1-k,3);
+  if(introStart===null&&window.__introFim)introStart=now;const k=introStart===null?0:Math.min(1,(now-introStart-250)/1700);intro=k<=0?0:1-Math.pow(1-k,3);
   if(sweepAt!==null){const p=(now-sweepAt)/1500;if(p>=1){L.fill(1);sweepAt=null}else brush(Math.min(1,p*1.08),.5)}
   let sum=0;for(let g=0;g<LG;g++){Ld[g]+=(L[g]-Ld[g])*.12;sum+=Ld[g]}avgL=sum/LG;
   if(avgL>.965&&!wasDone){wasDone=true;L.fill(1);rc.animate([{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:900,easing:'ease-out'})}
@@ -726,17 +811,17 @@ chars($('#num .t'));chars($('#fname'));
 
 if(!G||reduce)return;
 
-/* ---------- ENTRADA DO TOPO ---------- */
-const lines=$$('.hero .ln');
+/* ---------- ENTRADA DO TOPO (espera a abertura) ---------- */
+const lines=$$('.hero .ln');let E=0;try{E=window.__introFim?0:(sessionStorage.getItem('plIntro')?.6:4)}catch(_){}
 if(window.SplitText){
-  lines.forEach((ln,li)=>{const sp=new SplitText(ln,{type:'chars'});gsap.from(sp.chars,{yPercent:70,rotationX:-80,opacity:0,transformOrigin:'50% 100% -40px',duration:.8,ease:'expo.out',stagger:.025,delay:.05+li*.1})});
+  lines.forEach((ln,li)=>{const sp=new SplitText(ln,{type:'chars'});gsap.from(sp.chars,{yPercent:70,rotationX:-80,opacity:0,transformOrigin:'50% 100% -40px',duration:.8,ease:'expo.out',stagger:.025,delay:E+.05+li*.1})});
 }
-gsap.from('#hero-mid',{y:30,opacity:.25,duration:.9,ease:'expo.out',delay:.35});
-gsap.from('.level',{opacity:0,x:20,duration:.9,ease:'expo.out',delay:1.2});
-gsap.from('#nav > *',{y:-20,opacity:0,duration:.8,ease:'expo.out',stagger:.06,delay:.2});
+gsap.from('#hero-mid',{y:30,opacity:.25,duration:.9,ease:'expo.out',delay:E+.35});
+gsap.from('.level',{opacity:0,x:20,duration:.9,ease:'expo.out',delay:E+1.2});
+gsap.from('#nav > *',{y:-20,opacity:0,duration:.8,ease:'expo.out',stagger:.06,delay:E+.2});
 /* foto do topo: zoom lento + parallax do mouse + saída com a rolagem */
 const himg=$('#hero-img');
-gsap.fromTo(himg,{scale:1.12},{scale:1,duration:2.4,ease:'expo.out'});
+gsap.fromTo(himg,{scale:1.12},{scale:1,duration:2.4,ease:'expo.out',delay:E});
 if(fine){const qx=gsap.quickTo(himg,'x',{duration:1.2,ease:'power3'}),qy=gsap.quickTo(himg,'y',{duration:1.2,ease:'power3'});
   hero.addEventListener('mousemove',e=>{const u=e.clientX/innerWidth-.5,v=e.clientY/innerHeight-.5;qx(u*-20);qy(v*-12)})}
 gsap.to('#hero-img',{yPercent:-10,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:true}});
