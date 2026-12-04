@@ -821,7 +821,8 @@ chars($('#num .t'));chars($('#fname'));
 if(!G||reduce)return;
 
 /* ---------- ENTRADA DO TOPO (espera a abertura) ---------- */
-const lines=$$('.hero .ln');let E=0;try{E=window.__introFim?0:(sessionStorage.getItem('plIntro')?.6:4)}catch(_){}
+const lines=$$('.hero .ln'),himg=$('#hero-img');
+function entrada(){const E=.1;
 if(window.SplitText){
   lines.forEach((ln,li)=>{const sp=new SplitText(ln,{type:'chars'});gsap.from(sp.chars,{yPercent:70,rotationX:-80,opacity:0,transformOrigin:'50% 100% -40px',duration:.8,ease:'expo.out',stagger:.025,delay:E+.05+li*.1})});
 }
@@ -829,8 +830,9 @@ gsap.from('#hero-mid',{y:30,opacity:.25,duration:.9,ease:'expo.out',delay:E+.35}
 gsap.from('.level',{opacity:0,x:20,duration:.9,ease:'expo.out',delay:E+1.2});
 gsap.from('#nav > *',{y:-20,opacity:0,duration:.8,ease:'expo.out',stagger:.06,delay:E+.2});
 /* foto do topo: zoom lento + parallax do mouse + saída com a rolagem */
-const himg=$('#hero-img');
 gsap.fromTo(himg,{scale:1.12},{scale:1,duration:2.4,ease:'expo.out',delay:E});
+}
+if(window.__introFim||!document.getElementById('intro'))entrada();else addEventListener('intro:fim',entrada,{once:true});
 if(fine){const qx=gsap.quickTo(himg,'x',{duration:1.2,ease:'power3'}),qy=gsap.quickTo(himg,'y',{duration:1.2,ease:'power3'});
   hero.addEventListener('mousemove',e=>{const u=e.clientX/innerWidth-.5,v=e.clientY/innerHeight-.5;qx(u*-20);qy(v*-12)})}
 gsap.to('#hero-img',{yPercent:-10,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:true}});
