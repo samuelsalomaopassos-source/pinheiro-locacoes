@@ -860,6 +860,89 @@ void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float a = 1.0 - 
     camera.position.set(R * Math.cos(el) * Math.sin(az), R * Math.sin(el), R * Math.cos(el) * Math.cos(az));
     camera.up.set(0, 1, 0); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
   }
+  // posição de layout dentro do topo, sem os transforms das animações de entrada
+  function caixa(el) {
+    let x = 0, y = 0, e = el;
+    while (e && e !== hero) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    return [x, y, x + el.offsetWidth, y + el.offsetHeight];
+  }
+  // a linha do título ocupa a coluna inteira; aqui a caixa vai só até a última letra
+  function caixaTexto(ln) {
+    const b = caixa(ln);
+    let e = ln.lastElementChild; while (e && e.lastElementChild) e = e.lastElementChild;
+    if (e) { b[2] = caixa(e)[2]; return b; }
+    const g = document.createRange(); g.selectNodeContents(ln);
+    const r = g.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    if (r.width) b[2] = r.right - hr.left;
+    return b;
+  }
+  // casco convexo dos cantos do bloco na tela (cadeia monotônica)
+  function casco(pts) {
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    lo.pop(); up.pop(); return lo.concat(up);
+  }
+  // polígono convexo × retângulo [x0, y0, x1, y1] (eixos separadores)
+  function cruza(P, r) {
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+    for (const q of P) { a = Math.min(a, q[0]); b = Math.max(b, q[0]); c = Math.min(c, q[1]); d = Math.max(d, q[1]); }
+    if (b <= r[0] || a >= r[2] || d <= r[1] || c >= r[3]) return false;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i], q = P[(i + 1) % P.length], nx = q[1] - p[1], ny = p[0] - q[0];
+      let pmin = 1e18, pmax = -1e18, rmin = 1e18, rmax = -1e18;
+      for (const v of P) { const t = v[0] * nx + v[1] * ny; pmin = Math.min(pmin, t); pmax = Math.max(pmax, t); }
+      for (const t of [r[0] * nx + r[1] * ny, r[2] * nx + r[1] * ny, r[2] * nx + r[3] * ny, r[0] * nx + r[3] * ny]) { rmin = Math.min(rmin, t); rmax = Math.max(rmax, t); }
+      if (pmax <= rmin || rmax <= pmin) return false;
+    }
+    return true;
+  }
+  /* No PC o bloco cresce: procura a maior escala em que a silhueta (o hexágono do bloco) não encosta
+     no menu, na barra de nivelamento nem nos textos. A ponta da frente pode descer no vão entre o
+     título e o texto ao lado. Devolve a escala e o centro do bloco na tela, ou null. */
+  function encaixePC(x0, x1, y0, y1) {
+    const hull = casco(FIT.map((p) => { _v.copy(p).applyMatrix4(camera.matrixWorldInverse); return [_v.x, _v.y]; }));
+    const pad = Math.round(clamp(W * 0.014, 16, 28)), obs = [];
+    const add = (b, extra = 0) => { if (b[2] > b[0] && b[3] > b[1]) obs.push([b[0] - pad, b[1] - pad, b[2] + pad + extra, b[3] + pad]); };
+    add(caixa(levelBox), 60); // a barra alarga quando o texto muda
+    hero.querySelectorAll('.ground .ln').forEach((ln) => add(caixaTexto(ln)));
+    const mid = $('#hero-mid'); if (mid) add(caixa(mid));
+    const topo = (nav ? nav.offsetHeight : 76) + 6, fundo = H - Math.max(20, H * 0.03), lado = Math.max(24, W * 0.03);
+    const bw = x1 - x0, bh = y1 - y0, mx = (x0 + x1) / 2;
+    const cabe = (s, cx, ty) => {
+      const P = hull.map((q) => [cx + (q[0] - mx) * s, ty + (y1 - q[1]) * s]);
+      for (const q of P) if (q[0] < lado || q[0] > W - lado || q[1] > fundo) return false;
+      for (const r of obs) if (cruza(P, r)) return false;
+      return true;
+    };
+    // o topo do bloco encosta no menu ou começa logo abaixo da barra de nivelamento (o que der mais escala)
+    const tops = [topo], lv = caixa(levelBox); if (lv[3] > topo) tops.push(lv[3] + pad + 4);
+    let best = 0, bx = W / 2, bt = topo;
+    const tenta = (cx, t) => {
+      const sMax = Math.min((W - 2 * lado) / bw, (fundo - t) / bh, 0.7 * W / bw);
+      let lo = sMax * 0.2, hi = sMax;
+      if (!(lo > 0) || !cabe(lo, cx, t)) return;
+      if (cabe(hi, cx, t)) lo = hi;
+      else for (let k = 0; k < 14; k++) { const s = (lo + hi) / 2; if (cabe(s, cx, t)) lo = s; else hi = s; }
+      if (lo > best) { best = lo; bx = cx; bt = t; }
+    };
+    const passo = W * 0.6 / 36;
+    for (const t of tops) for (let i = 0; i <= 36; i++) tenta(W * 0.2 + passo * i, t);
+    if (!best) return null;
+    { const c0 = bx, t0 = bt; for (let j = -6; j <= 6; j++) tenta(c0 + passo * j / 6, t0); } // refina em volta da melhor
+    // com uma folga pequena, centraliza o bloco no espaço que sobra dos lados e embaixo
+    const s = best * 0.97, st = Math.max(2, W * 0.003);
+    if (!cabe(s, bx, bt)) return { s: best, cx: bx, cy: bt + bh * best / 2 };
+    let a = bx, b = bx;
+    while (a - st > 0 && cabe(s, a - st, bt)) a -= st;
+    while (b + st < W && cabe(s, b + st, bt)) b += st;
+    let cx = (a + b) / 2; if (!cabe(s, cx, bt)) cx = bx;
+    let d = 0; while (bt + d + 4 < fundo && cabe(s, cx, bt + d + 4)) d += 4;
+    let ty = bt + d / 2; if (!cabe(s, cx, ty)) ty = bt;
+    return { s, cx, cy: ty + bh * s / 2 };
+  }
   function fit() {
     const w = Math.max(1, hero.clientWidth), h = Math.max(1, hero.clientHeight);
     if (w !== W || h !== H || renderer.getPixelRatio() !== DPR) { W = w; H = h; renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); }
@@ -872,9 +955,12 @@ void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float a = 1.0 - 
     const bot = Math.min(H - 40, ground.offsetTop - (mob ? 8 : 14));
     const side = mob ? 10 : Math.max(24, W * 0.05);
     const rw = Math.max(100, W - 2 * side), rh = Math.max(110, bot - top);
+    // faixa livre entre a barra e o título (no celular é o encaixe; no PC é o mínimo garantido)
     S = Math.min(rw / (x1 - x0), rh / (y1 - y0), (mob ? 1 : 0.62) * W / (x1 - x0));
-    const rcx = W / 2, rcy = top + rh / 2;
+    let rcx = W / 2, rcy = top + rh / 2;
+    if (!mob) { const m = encaixePC(x0, x1, y0, y1); if (m && m.s > S) { S = m.s; rcx = m.cx; rcy = m.cy; } }
     OX = rcx - (x0 + x1) / 2 * S; OY = rcy + (y0 + y1) / 2 * S;
+    hero.style.setProperty('--mundo-x', (rcx / W * 100).toFixed(1) + '%');
     hero.style.setProperty('--mundo-y', (rcy / H * 100).toFixed(1) + '%');
     pUni.uScale.value = S * renderer.getPixelRatio();
   }

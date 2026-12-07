@@ -130,8 +130,8 @@ h1,h2,h3,p{margin:0}
 #mundo.on{opacity:1}
 html:not(.m3d) #mundo{display:none}
 .m3d .hero .ph,.m3d .hero .tint,.m3d .hero .ridges{display:none}
-.m3d .hero{background-color:#0C1230;background-image:radial-gradient(72% 58% at 50% var(--mundo-y,34%),rgba(56,80,170,.46) 0%,rgba(15,22,54,0) 68%),repeating-radial-gradient(circle at 8% 114%,rgba(240,188,46,.055) 0 1px,transparent 1.6px 44px),repeating-radial-gradient(circle at 96% -20%,rgba(195,200,218,.04) 0 1px,transparent 1.6px 58px),linear-gradient(180deg,#141D4C 0%,#0F1636 56%,#0A0F27 100%)}
-@media (min-width:861px){.m3d .level{top:96px;left:0;right:0;margin:0 auto;width:max-content}}
+.m3d .hero{background-color:#0C1230;background-image:radial-gradient(72% 58% at var(--mundo-x,50%) var(--mundo-y,34%),rgba(56,80,170,.46) 0%,rgba(15,22,54,0) 68%),repeating-radial-gradient(circle at 8% 114%,rgba(240,188,46,.055) 0 1px,transparent 1.6px 44px),repeating-radial-gradient(circle at 96% -20%,rgba(195,200,218,.04) 0 1px,transparent 1.6px 58px),linear-gradient(180deg,#141D4C 0%,#0F1636 56%,#0A0F27 100%)}
+@media (min-width:861px){.m3d .level{top:96px;left:var(--m);right:auto;width:max-content}}
 
 /* ---------- MARQUEE ---------- */
 .marq{background:var(--accent);color:var(--ink);overflow:hidden;padding:22px 0;white-space:nowrap}
@@ -911,6 +911,6 @@ gsap.from('#fname .ch',{yPercent:60,opacity:0,duration:1,ease:'expo.out',stagger
 ScrollTrigger.refresh();
 })();
 </script>
-<script type="module" src="mundo3d.js?v=20261207b"></script>
+<script type="module" src="mundo3d.js?v=20261207c"></script>
 </body>
 </html>
