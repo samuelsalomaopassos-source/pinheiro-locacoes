@@ -1082,8 +1082,8 @@ void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float a = 1.0 - 
   dispatchEvent(new Event('mundo:pronto'));
   if (window.__introFim || !document.getElementById('intro')) entrar(); else addEventListener('intro:fim', entrar, { once: true });
 
-  // gancho de teste (o painel do navegador fica oculto e segura o requestAnimationFrame)
-  window.__mundo = {
+  // gancho de teste, só no localhost (o painel do navegador fica oculto e segura o requestAnimationFrame)
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__mundo = {
     get estado() { return { amp: +amp.toFixed(3), nivelado: +avgLV().toFixed(3), heroP: +heroP.toFixed(3), auto: auto ? auto.fase : null, anim: anim ? anim.tipo : null, feito: done, patrol: [+G.x.toFixed(2), +G.z.toFixed(2), +G.v.toFixed(2)], alvo: tgt && tgt.map((v) => +v.toFixed(2)), dpr: DPR, escala: +S.toFixed(1), relogio: +clock.toFixed(2), sombras: SHADOWS, grade: N }; },
     passo(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) tick(dt); renderer.render(scene, camera); return this.estado; },
     alvo(x, z) { setTarget(x, z); return tgt; },

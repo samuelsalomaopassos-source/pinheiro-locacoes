@@ -560,7 +560,7 @@ Promise.race([Promise.all([pagina,foto,espera(minimo)]),espera(limite)]).then(fu
           <input type="radio" name="per" id="p4" value="por empreitada (serviço fechado)"><label for="p4">Serviço fechado</label>
         </div>
       </fieldset>
-      <div><label class="t" for="city">Cidade da obra</label><input type="text" id="city" placeholder="Ex.: Teixeira de Freitas" autocomplete="address-level2"></div>
+      <div><label class="t" for="city">Cidade da obra</label><input type="text" id="city" placeholder="Ex.: Teixeira de Freitas" autocomplete="address-level2" maxlength="60"></div>
       <p class="msg" id="msg" aria-live="polite"></p>
       <div class="cells">
         <a class="btn" id="go" href="https://wa.me/5573998402367" target="_blank" rel="noopener noreferrer">Pedir orçamento desta máquina</a>
@@ -911,6 +911,6 @@ gsap.from('#fname .ch',{yPercent:60,opacity:0,duration:1,ease:'expo.out',stagger
 ScrollTrigger.refresh();
 })();
 </script>
-<script type="module" src="mundo3d.js?v=20261207"></script>
+<script type="module" src="mundo3d.js?v=20261207b"></script>
 </body>
 </html>
