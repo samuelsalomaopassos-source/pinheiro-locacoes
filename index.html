@@ -12,8 +12,17 @@
 <meta property="og:description" content="Escavadeiras, pá carregadeira, retro, prancha e Munck no Extremo Sul da Bahia. Orçamento pelo WhatsApp.">
 <meta property="og:image" content="img/og.jpg">
 <meta property="og:locale" content="pt_BR">
-<link rel="preload" as="image" href="img/hero-paisagem.webp" media="(min-width:861px)" fetchpriority="high">
-<link rel="preload" as="image" href="img/hero-paisagem-m.webp" media="(max-width:860px)" fetchpriority="high">
+<script>
+/* Topo 3D só com WebGL 2, sem movimento reduzido e sem economia de dados. Sem isso, fica o relevo 2D com a foto.
+   Se o 3D não ficar pronto em 6 s, a página também volta ao 2D (evento mundo:falhou). */
+(function(){var d=document.documentElement,h=document.head,c=navigator.connection,m=false;
+try{m="WebGL2RenderingContext" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(c&&c.saveData)}catch(e){}
+function l(a){var k=document.createElement("link");for(var n in a)k.setAttribute(n,a[n]);h.appendChild(k)}
+if(m){d.classList.add("m3d");l({rel:"modulepreload",href:"vendor/three.module.min.js"});
+  setTimeout(function(){if(!window.__mundoPronto&&!window.__mundoFalhou){window.__mundoFalhou=true;d.classList.remove("m3d");dispatchEvent(new Event("mundo:falhou"))}},6000)}
+else{l({rel:"preload",as:"image",href:"img/hero-paisagem.webp",media:"(min-width:861px)",fetchpriority:"high"});l({rel:"preload",as:"image",href:"img/hero-paisagem-m.webp",media:"(max-width:860px)",fetchpriority:"high"})}
+})();
+</script>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <title>Pinheiro Locações — Terraplenagem e locação de máquinas pesadas</title>
 <meta name="description" content="Terraplenagem e locação de máquinas pesadas e caminhões no Extremo Sul da Bahia. Escavadeiras, pá carregadeira, retroescavadeira, caminhão prancha e Munck. Orçamento pelo WhatsApp.">
@@ -116,6 +125,13 @@ h1,h2,h3,p{margin:0}
 .level.done b{color:var(--ink)}
 .level.done .lv-btn{background:var(--ink);color:var(--accent)}
 .hero{touch-action:pan-y}
+/* topo 3D (classe .m3d posta no <head>): bloco de terreno no lugar da foto e do relevo 2D */
+#mundo{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;opacity:0;transition:opacity .9s ease}
+#mundo.on{opacity:1}
+html:not(.m3d) #mundo{display:none}
+.m3d .hero .ph,.m3d .hero .tint,.m3d .hero .ridges{display:none}
+.m3d .hero{background-color:#0C1230;background-image:radial-gradient(72% 58% at 50% var(--mundo-y,34%),rgba(56,80,170,.46) 0%,rgba(15,22,54,0) 68%),repeating-radial-gradient(circle at 8% 114%,rgba(240,188,46,.055) 0 1px,transparent 1.6px 44px),repeating-radial-gradient(circle at 96% -20%,rgba(195,200,218,.04) 0 1px,transparent 1.6px 58px),linear-gradient(180deg,#141D4C 0%,#0F1636 56%,#0A0F27 100%)}
+@media (min-width:861px){.m3d .level{top:96px;left:0;right:0;margin:0 auto;width:max-content}}
 
 /* ---------- MARQUEE ---------- */
 .marq{background:var(--accent);color:var(--ink);overflow:hidden;padding:22px 0;white-space:nowrap}
@@ -409,9 +425,14 @@ var etapas=3,feitas=0,real=0,mostrado=0,acabou=false;
 function conta(){feitas++;real=Math.min(1,feitas/etapas)}
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(conta,conta);
 var pagina=new Promise(function(ok){if(document.readyState==="complete"){conta();ok()}else addEventListener("load",function(){conta();ok()},{once:true})});
-var foto=new Promise(function(ok){function v(){var i=document.getElementById("hero-img");if(!i){conta();return ok()}
-  (i.decode?i.decode():Promise.resolve()).catch(function(){}).then(function(){conta();ok()})}
-  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",v,{once:true}):v()});
+/* terceira etapa: com o topo 3D, espera o primeiro quadro do bloco; sem ele (ou se falhar), espera a foto do topo */
+var foto=new Promise(function(ok){var feito=false;function fim(){if(feito)return;feito=true;conta();ok()}
+  function v(){var i=document.getElementById("hero-img");if(!i)return fim();
+    (i.decode?i.decode():Promise.resolve()).catch(function(){}).then(fim)}
+  function daFoto(){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",v,{once:true}):v()}
+  if(window.__mundoPronto)fim();
+  else if(raiz.classList.contains("m3d")){addEventListener("mundo:pronto",fim,{once:true});addEventListener("mundo:falhou",daFoto,{once:true})}
+  else daFoto()});
 var frases=[[0,"Ligando as máquinas"],[1300,"Abrindo o terreno"],[2300,"Nivelando"]];
 if(!visto&&!reduz)frases.forEach(function(f){setTimeout(function(){if(!acabou)txt.textContent=f[1]},f[0])});
 /* relevo: três linhas de colinas que achatam com o progresso */
@@ -441,10 +462,11 @@ Promise.race([Promise.all([pagina,foto,espera(minimo)]),espera(limite)]).then(fu
 <header class="hero" id="topo">
   <div class="ph"><picture>
     <source media="(max-width:860px)" srcset="img/hero-paisagem-m.webp">
-    <img id="hero-img" src="img/hero-paisagem.webp" width="1800" height="874" fetchpriority="high" decoding="async" alt="Vista aérea de área preparada para plantio pela Pinheiro Locações, com reservatório e mata nativa">
+    <img id="hero-img" src="img/hero-paisagem.webp" width="1800" height="874" loading="lazy" fetchpriority="high" decoding="async" alt="Vista aérea de área preparada para plantio pela Pinheiro Locações, com reservatório e mata nativa">
   </picture></div>
   <div class="tint"></div>
   <canvas class="ridges" id="ridges" aria-hidden="true"></canvas>
+  <canvas id="mundo" aria-hidden="true"></canvas>
   <div class="level" id="level"><span id="lvl-t">Passe o mouse para nivelar</span><span class="bar" aria-hidden="true"><i id="lvl"></i></span><b id="lvl-n">0%</b><button type="button" class="lv-btn" id="lvl-btn">Nivelar</button></div>
   <div class="ground">
     <h1><span class="ln ln1">Pinheiro</span><span class="ln ln2">Locações</span></h1>
@@ -684,8 +706,10 @@ $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttri
 /* ---------- logo: P e L desenhados como trilha de escavação ---------- */
 if(!reduce)$$('.nav .logo path').forEach((p,i)=>{p.style.strokeDasharray=1;p.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1300,delay:250+i*450,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'})});
 
-/* ---------- relevo em camadas (canvas): sobe na entrada, reage ao mouse e se nivela com a rolagem ---------- */
+/* ---------- relevo em camadas (canvas): sobe na entrada, reage ao mouse e se nivela com a rolagem ----------
+   Com o topo 3D (mundo3d.js) este relevo fica de reserva: só liga se o 3D não rodar (evento mundo:falhou). */
 const mobile=matchMedia('(max-width:860px)').matches;
+let modo2D=!document.documentElement.classList.contains('m3d');
 const rc=$('#ridges'),rx=rc.getContext('2d'),fc=$('#flat'),fx=fc.getContext('2d');
 const hero=$('.hero'),lvl=$('#lvl'),lvlT=$('#lvl-t'),lvlN=$('#lvl-n');
 const RN=mobile?18:26,GOLD='#F0BC2E',NAVY='#0F1636';
@@ -706,19 +730,23 @@ let avgL=0,shown=-1,wasDone=false,sweepAt=null,pX=null,pY=null;
 function brush(u,str){const rad=.065;for(let g=0;g<LG;g++){const d=(g/(LG-1)-u)/rad,w=Math.exp(-d*d);if(w>.01)L[g]=Math.min(1,L[g]+str*w)}}
 function setCurBand(on){const c=$('#cur');if(!c||!fine)return;const sp=c.querySelector('span');
   if(on){c.classList.add('label');sp.textContent='Nivelar';c.dataset.band=1}else if(c.dataset.band){c.classList.remove('label');sp.textContent='';delete c.dataset.band}}
-hero.addEventListener('pointermove',e=>{const r=rc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top-PAD)/BAND;
+hero.addEventListener('pointermove',e=>{if(!modo2D)return;const r=rc.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top-PAD)/BAND;
   const inBand=u>=0&&u<=1&&v>-.4&&v<1.2&&!e.target.closest('a,button');
-  if(inBand){if(pX!==null){const d=Math.hypot(e.clientX-pX,(e.clientY-pY)*.5);brush(u,Math.min(.3,d/r.width*3.2))}pX=e.clientX;pY=e.clientY}else pX=null;
+  if(inBand){if(pX!==null){const d=Math.hypot(e.clientX-pX,(e.clientY-pY)*.5);brush(u,Math.min(.3,d/r.width*3.2));semMov()}pX=e.clientX;pY=e.clientY}else pX=null;
   setCurBand(inBand)},{passive:true});
-hero.addEventListener('pointerleave',()=>{pX=null;setCurBand(false)});
-hero.addEventListener('pointerdown',e=>{pX=e.clientX;pY=e.clientY},{passive:true});
-lvlBtn.addEventListener('click',()=>{if(avgL>.97){L.fill(0);wasDone=false}else if(reduce){L.fill(1)}else sweepAt=performance.now()});
-function updLevel(){const pct=1-(1-heroP)*(1-avgL),p=Math.round(pct*100);
+/* com movimento reduzido não há laço de quadros: o nivelamento entra na hora, sem animação */
+let semMovPend=false;
+function semMov(){if(!reduce||!modo2D||semMovPend)return;semMovPend=true;requestAnimationFrame(()=>{semMovPend=false;
+  Ld.set(L);let s=0;for(let g=0;g<LG;g++)s+=Ld[g];avgL=s/LG;if(avgL>.965){L.fill(1);Ld.fill(1);avgL=1}updLevel();drawAll(0)})}
+hero.addEventListener('pointerleave',()=>{if(!modo2D)return;pX=null;setCurBand(false)});
+hero.addEventListener('pointerdown',e=>{if(!modo2D)return;pX=e.clientX;pY=e.clientY},{passive:true});
+lvlBtn.addEventListener('click',()=>{if(!modo2D)return;if(avgL>.97){L.fill(0);wasDone=false}else if(reduce){L.fill(1)}else sweepAt=performance.now();semMov()});
+function updLevel(){if(!modo2D)return;const pct=1-(1-heroP)*(1-avgL),p=Math.round(pct*100);
   lvl.style.transform=`scaleX(${pct})`;if(p!==shown){lvlN.textContent=p+'%';shown=p}
   const done=pct>.985;levelBox.classList.toggle('done',done);
   lvlT.textContent=done?'Terreno nivelado':avgL>.005||heroP>.01?'Terraplenando…':HINT;
   lvlBtn.textContent=avgL>.97?'Refazer':'Nivelar';lvlBtn.setAttribute('aria-label',avgL>.97?'Refazer o terreno':'Nivelar o terreno automaticamente')}
-function heroProg(){heroP=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight*.75)));updLevel()}
+function heroProg(){heroP=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight*.75)));updLevel();semMov()}
 const STEP=mobile?10:8;
 function drawRidges(t){const A=intro*(1-heroP),gap=(BAND-40)/(RN-1),amp=BAND*.21;
   const n0=Math.ceil(RW/STEP)+1,lv=new Float32Array(n0);for(let k=0;k<n0;k++){const g=Math.min(LG-1,Math.round(k*STEP/RW*(LG-1)));lv[k]=1-Ld[g]}
@@ -747,9 +775,10 @@ function frame(now){const t=(now-t0)/1000;
   if(avgL>.965&&!wasDone){wasDone=true;L.fill(1);rc.animate([{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:900,easing:'ease-out'})}
   if(avgL<.5)wasDone=false;
   updLevel();
-  if(!document.hidden){if(heroVis)drawRidges(t);if(flatVis)drawFlat(t)}
+  if(!document.hidden){if(heroVis&&modo2D)drawRidges(t);if(flatVis)drawFlat(t)}
   requestAnimationFrame(frame)}
 heroProg();
+addEventListener('mundo:falhou',()=>{modo2D=true;lvlT.textContent=HINT;size();heroProg();if(reduce)drawAll(0)});
 if(reduce)drawAll(0);else requestAnimationFrame(frame);
 addEventListener('scroll',heroProg,{passive:true});
 
@@ -882,5 +911,6 @@ gsap.from('#fname .ch',{yPercent:60,opacity:0,duration:1,ease:'expo.out',stagger
 ScrollTrigger.refresh();
 })();
 </script>
+<script type="module" src="mundo3d.js?v=20261207"></script>
 </body>
 </html>
