@@ -18,7 +18,7 @@
 (function(){var d=document.documentElement,h=document.head,c=navigator.connection,m=false;
 try{m="WebGL2RenderingContext" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(c&&c.saveData)}catch(e){}
 function l(a){var k=document.createElement("link");for(var n in a)k.setAttribute(n,a[n]);h.appendChild(k)}
-if(m){d.classList.add("m3d");l({rel:"modulepreload",href:"vendor/three.module.min.js"});
+if(m){d.classList.add("m3d");l({rel:"modulepreload",href:"vendor/three.module.min.js"});l({rel:"modulepreload",href:"maquinas3d.js?v=20261207d"});
   setTimeout(function(){if(!window.__mundoPronto&&!window.__mundoFalhou){window.__mundoFalhou=true;d.classList.remove("m3d");dispatchEvent(new Event("mundo:falhou"))}},6000)}
 else{l({rel:"preload",as:"image",href:"img/hero-paisagem.webp",media:"(min-width:861px)",fetchpriority:"high"});l({rel:"preload",as:"image",href:"img/hero-paisagem-m.webp",media:"(max-width:860px)",fetchpriority:"high"})}
 })();
@@ -132,6 +132,16 @@ html:not(.m3d) #mundo{display:none}
 .m3d .hero .ph,.m3d .hero .tint,.m3d .hero .ridges{display:none}
 .m3d .hero{background-color:#0C1230;background-image:radial-gradient(72% 58% at var(--mundo-x,50%) var(--mundo-y,34%),rgba(56,80,170,.46) 0%,rgba(15,22,54,0) 68%),repeating-radial-gradient(circle at 8% 114%,rgba(240,188,46,.055) 0 1px,transparent 1.6px 44px),repeating-radial-gradient(circle at 96% -20%,rgba(195,200,218,.04) 0 1px,transparent 1.6px 58px),linear-gradient(180deg,#141D4C 0%,#0F1636 56%,#0A0F27 100%)}
 @media (min-width:861px){.m3d .level{top:96px;left:var(--m);right:auto;width:max-content}}
+/* frota 3D (frota3d.js): a máquina gira num pedestal de terra; sem 3D, ou se ele falhar (.f2d), fica a foto */
+#frota3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;opacity:0;transition:opacity .8s ease;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
+#frota3d.on{opacity:1}
+#frota3d.arrasta{cursor:grabbing}
+html:not(.m3d) #frota3d,.f2d #frota3d,html:not(.m3d) .frota .dica,.f2d .frota .dica{display:none}
+.m3d:not(.f2d) .frota .plate img{display:none}
+.m3d:not(.f2d) .frota .plate .sq{background-color:#0C1230;background-image:radial-gradient(70% 62% at 50% 40%,rgba(56,80,170,.44) 0%,rgba(15,22,54,0) 70%),repeating-radial-gradient(circle at 10% 112%,rgba(240,188,46,.05) 0 1px,transparent 1.6px 42px),linear-gradient(180deg,#141D4C 0%,#0F1636 58%,#0A0F27 100%)}
+.frota .dica{position:absolute;left:14px;top:14px;z-index:3;display:flex;align-items:center;gap:8px;background:var(--navy-deep);color:var(--on-dark);font:500 14px/1 var(--text);padding:9px 12px;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.frota .dica.on{opacity:1;transform:none}
+.frota .dica svg{width:16px;height:16px;flex:none;color:var(--accent)}
 
 /* ---------- MARQUEE ---------- */
 .marq{background:var(--accent);color:var(--ink);overflow:hidden;padding:22px 0;white-space:nowrap}
@@ -532,7 +542,7 @@ Promise.race([Promise.all([pagina,foto,espera(minimo)]),espera(limite)]).then(fu
 </section>
 
 <section class="frota" id="frota" aria-labelledby="f-h">
-  <div class="plate"><div class="sq" id="f-sq" data-cursor="Frota"><img src="img/jd_buraco.webp" width="640" height="1136" alt="Escavadeira hidráulica John Deere escavando"><span class="tag" id="f-tag">13 a 35 t</span></div></div>
+  <div class="plate"><div class="sq" id="f-sq" data-cursor="Frota"><img src="img/jd_buraco.webp" width="640" height="1136" loading="lazy" decoding="async" alt="Escavadeira hidráulica John Deere escavando"><canvas id="frota3d" role="img" aria-label="Escavadeira hidráulica em maquete 3D, num pedestal de terra que gira"></canvas><span class="dica" id="f-dica" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Arraste para girar</span><span class="tag" id="f-tag">13 a 35 t</span></div></div>
   <div class="side">
     <div>
       <h2 class="h2 split" id="f-h">Frota</h2>
@@ -828,14 +838,18 @@ function compose(animate){const per=$('input[name=per]:checked').value;const c=c
   const t=`Olá, Pinheiro Locações! Quero orçamento de ${M[cur_].q} ${per}${c?' em '+c:''}.`;go.href=wa(t);
   clearInterval(typeT);if(!animate||reduce){msg.textContent='“'+t+'”';return}
   let i=0;const full='“'+t+'”';const caret=document.createElement('span');caret.className='caret';typeT=setInterval(()=>{i+=3;msg.textContent=full.slice(0,i);msg.appendChild(caret);if(i>=full.length){clearInterval(typeT);msg.textContent=full}},16)}
+/* com a frota 3D (frota3d.js) a foto fica escondida e nem é baixada: ela só acompanha a máquina, de reserva */
+const frota3d=()=>{const c=document.documentElement.classList;return c.contains('m3d')&&!c.contains('f2d')};
 function setM(k,focus,first){const dir=k>cur_?1:-1;cur_=k;const m=M[k];
   tabs.forEach((b,i)=>{b.setAttribute('aria-selected',i===k);b.tabIndex=i===k?0:-1});if(focus)tabs[k].focus();placeInd();
   $('#m-t').textContent=m.t;$('#m-d').textContent=m.d;$('#m-s').replaceChildren(...m.s.flatMap(([a,b])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;return[dt,dd]}));tag.textContent=m.tag;
-  if(!first){const im=new Image();im.src='img/'+m.img+'.webp';im.alt=m.alt;sq.insertBefore(im,tag);
-    if(G&&!reduce){gsap.fromTo(im,{clipPath:dir>0?'inset(0 0 0 100%)':'inset(0 100% 0 0)',scale:1.2},{clipPath:'inset(0 0% 0 0%)',scale:1,duration:1,ease:'expo.out',onComplete:()=>{sq.querySelectorAll('img').forEach((x,i,a)=>{if(i<a.length-1)x.remove()})}});
+  if(!first){const f3=frota3d();let im=sq.querySelector('img');
+    if(f3){im.src='img/'+m.img+'.webp';im.alt=m.alt}else{im=new Image();im.src='img/'+m.img+'.webp';im.alt=m.alt;sq.insertBefore(im,tag)}
+    if(G&&!reduce){if(!f3)gsap.fromTo(im,{clipPath:dir>0?'inset(0 0 0 100%)':'inset(0 100% 0 0)',scale:1.2},{clipPath:'inset(0 0% 0 0%)',scale:1,duration:1,ease:'expo.out',onComplete:()=>{sq.querySelectorAll('img').forEach((x,i,a)=>{if(i<a.length-1)x.remove()})}});
       gsap.fromTo(['#m-t','#m-d','#m-s'],{y:24,opacity:0},{y:0,opacity:1,duration:.7,stagger:.07,ease:'expo.out'});
       gsap.fromTo(tag,{yPercent:100},{yPercent:0,duration:.6,ease:'expo.out'})}
-    else sq.querySelectorAll('img').forEach((x,i,a)=>{if(i<a.length-1)x.remove()})}
+    else if(!f3)sq.querySelectorAll('img').forEach((x,i,a)=>{if(i<a.length-1)x.remove()})}
+  dispatchEvent(new CustomEvent('frota:maquina',{detail:{k}}));
   compose(!first)}
 tabs.forEach((b,i)=>{b.addEventListener('click',()=>setM(i));b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setM((cur_+(e.key==='ArrowRight'?1:M.length-1))%M.length,true)}})});
 $('#next').addEventListener('click',()=>setM((cur_+1)%M.length));
@@ -911,6 +925,7 @@ gsap.from('#fname .ch',{yPercent:60,opacity:0,duration:1,ease:'expo.out',stagger
 ScrollTrigger.refresh();
 })();
 </script>
-<script type="module" src="mundo3d.js?v=20261207c"></script>
+<script type="module" src="mundo3d.js?v=20261207d"></script>
+<script type="module" src="frota3d.js?v=20261207d" onerror="document.documentElement.classList.add('f2d')"></script>
 </body>
 </html>

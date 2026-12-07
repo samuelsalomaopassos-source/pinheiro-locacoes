@@ -6,23 +6,8 @@
    economia de dados. Se algo falhar, a página volta ao relevo 2D com a foto (evento mundo:falhou). */
 
 const raiz = document.documentElement;
-
-// Tone mapping "PBR Neutral" (Khronos), o mesmo do estudo. O Three r160 ainda não tem, então entra como Custom.
-const NEUTRAL = `vec3 CustomToneMapping( vec3 color ) {
-	const float StartCompression = 0.8 - 0.04;
-	const float Desaturation = 0.15;
-	color *= toneMappingExposure;
-	float x = min( color.r, min( color.g, color.b ) );
-	float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
-	color -= offset;
-	float peak = max( color.r, max( color.g, color.b ) );
-	if ( peak < StartCompression ) return color;
-	float d = 1. - StartCompression;
-	float newPeak = 1. - d * d / ( peak + d - StartCompression );
-	color *= newPeak / peak;
-	float g = 1. - 1. / ( Desaturation * ( peak - newPeak ) + 1. );
-	return mix( color, vec3( newPeak ), g );
-}`;
+// máquinas, materiais e tone mapping ficam no kit, que a frota (frota3d.js) também usa
+const KIT_URL = './maquinas3d.js?v=20261207d';
 
 function falhar(err) {
   if (err) console.warn('[mundo3d]', err);
@@ -33,12 +18,12 @@ function falhar(err) {
 }
 
 if (raiz.classList.contains('m3d') && !window.__mundoFalhou) {
-  import('./vendor/three.module.min.js')
-    .then((THREE) => { if (!window.__mundoFalhou) montar(THREE); })
+  Promise.all([import('./vendor/three.module.min.js'), import(KIT_URL)])
+    .then(([THREE, KIT]) => { if (!window.__mundoFalhou) montar(THREE, KIT); })
     .catch(falhar);
 }
 
-function montar(THREE) {
+function montar(THREE, KIT) {
   /* ================= utilidades ================= */
   const $ = (s) => document.querySelector(s);
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -64,7 +49,7 @@ function montar(THREE) {
   lvlT.textContent = HINT;
 
   /* ================= renderer, cena, luz ================= */
-  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', NEUTRAL);
+  KIT.tonsNeutros(THREE); // tone mapping "PBR Neutral", o mesmo do estudo
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   if (!renderer.capabilities.isWebGL2) { renderer.dispose(); throw new Error('sem WebGL 2'); }
   let DPR = Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 1.75);
@@ -81,17 +66,7 @@ function montar(THREE) {
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
 
   // ambiente para reflexos (pintura amarela, vidros, cromados)
-  {
-    const envScene = new THREE.Scene();
-    const sg = new THREE.SphereGeometry(10, 32, 16); const p = sg.attributes.position; const cols = new Float32Array(p.count * 3);
-    const top = new THREE.Color('#7F9BE0'), hor = new THREE.Color('#E6D3BA'), grd = new THREE.Color('#3B2A26'), c = new THREE.Color();
-    for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; if (y > 0) c.copy(hor).lerp(top, Math.pow(y, 0.6)); else c.copy(hor).lerp(grd, Math.pow(-y, 0.5)); cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
-    sg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    envScene.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-    const panelMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); panelMat.color.setRGB(3, 2.8, 2.5);
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.5), panelMat); panel.position.set(-5, 6.5, -3); panel.lookAt(0, 0, 0); envScene.add(panel);
-    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene, 0.04).texture; pm.dispose();
-  }
+  scene.environment = KIT.ambiente(THREE, renderer);
   const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ envMapIntensity: 0.5 }, o));
 
   const hemi = new THREE.HemisphereLight(0xC8D6FF, 0x5A3426, 0.74); scene.add(hemi);
@@ -407,98 +382,10 @@ uniform vec3 uKaolin; uniform vec3 uPurple; uniform vec3 uClay; uniform vec3 uOc
     const b = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 16), std({ color: '#D2A84E', roughness: 0.3, metalness: 0.9 })); b.position.set(RN_POS[0], 0.053, RN_POS[1]); scene.add(b);
   }
 
-  /* ================= máquinas ================= */
-  const MAT = {
-    yellow: std({ color: '#F0BC2E', roughness: 0.4, metalness: 0.1 }),
-    dark: std({ color: '#1F2128', roughness: 0.88 }),
-    trim: std({ color: '#30343E', roughness: 0.6, metalness: 0.2 }),
-    steel: std({ color: '#80858F', roughness: 0.35, metalness: 0.8 }),
-    chrome: std({ color: '#E3E7EE', roughness: 0.15, metalness: 1 }),
-    glass: std({ color: '#1C2A58', roughness: 0.06, metalness: 0.35 }),
-  };
-  function addBox(parent, w, h, d, mat, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = SHADOWS; m.receiveShadow = SHADOWS; parent.add(m); return m; }
-  function addCyl(parent, rt, rb, h, seg, mat, x, y, z, axis) { const g = new THREE.CylinderGeometry(rt, rb, h, seg); if (axis === 'z') g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = SHADOWS; m.receiveShadow = SHADOWS; parent.add(m); return m; }
-  const logoMat = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128);
-    g.translate(64, 64); g.scale(0.78, 0.78); g.translate(-76.5, -72.5);
-    g.lineWidth = 15; g.lineJoin = 'miter';
-    g.strokeStyle = '#253982'; g.stroke(new Path2D('M35 106V47l41-24 42 24v26L77 96'));
-    g.strokeStyle = '#F0BC2E'; g.stroke(new Path2D('M53 49v60l23 13 42-24V84'));
-    return std({ map: canvasTex(c), roughness: 0.5 });
-  })();
-  function addDecal(parent, size, x, y, z, faceZ) { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), logoMat); m.position.set(x, y, z); if (faceZ < 0) m.rotation.y = Math.PI; parent.add(m); }
-
-  // escavadeira (frente = +x local)
-  const L1 = 0.78, L2 = 0.62, BK = 0.15;
-  function makeExcavator() {
-    const root = new THREE.Group();
-    for (const sz of [-0.165, 0.165]) {
-      addBox(root, 0.46, 0.08, 0.105, MAT.dark, 0, 0.05, sz);
-      addCyl(root, 0.046, 0.046, 0.105, 16, MAT.dark, -0.23, 0.05, sz, 'z');
-      addCyl(root, 0.046, 0.046, 0.105, 16, MAT.dark, 0.23, 0.05, sz, 'z');
-      addBox(root, 0.4, 0.024, 0.06, MAT.trim, 0, 0.098, sz);
-      for (let q = -3; q <= 3; q++) addBox(root, 0.012, 0.01, 0.108, MAT.trim, q * 0.065, 0.006, sz);
-    }
-    addBox(root, 0.24, 0.05, 0.2, MAT.trim, 0, 0.1, 0);
-    addCyl(root, 0.11, 0.11, 0.03, 20, MAT.trim, 0, 0.135, 0);
-    const house = new THREE.Group(); house.position.y = 0.15; root.add(house);
-    addBox(house, 0.36, 0.12, 0.34, MAT.yellow, -0.02, 0.06, 0);
-    addBox(house, 0.12, 0.135, 0.352, MAT.yellow, -0.24, 0.0675, 0);
-    addBox(house, 0.2, 0.022, 0.24, MAT.trim, -0.12, 0.131, 0.04);
-    addCyl(house, 0.012, 0.012, 0.09, 8, MAT.trim, -0.16, 0.17, 0.12);
-    addDecal(house, 0.08, -0.24, 0.07, 0.1771, 1); addDecal(house, 0.08, -0.24, 0.07, -0.1771, -1);
-    const cab = new THREE.Group(); cab.position.set(0.07, 0.12, -0.09); house.add(cab);
-    addBox(cab, 0.15, 0.15, 0.12, MAT.glass, 0, 0.075, 0);
-    addBox(cab, 0.165, 0.018, 0.135, MAT.yellow, 0, 0.159, 0);
-    addBox(cab, 0.158, 0.03, 0.128, MAT.yellow, 0, 0.015, 0);
-    addBox(cab, 0.02, 0.15, 0.128, MAT.yellow, -0.07, 0.075, 0);
-    const pivot = new THREE.Group(); pivot.position.set(0.16, 0.1, 0.04); house.add(pivot);
-    addCyl(pivot, 0.035, 0.035, 0.09, 12, MAT.trim, 0, 0, 0, 'z');
-    const boom = new THREE.Group(); pivot.add(boom);
-    { const g = new THREE.BoxGeometry(L1, 0.075, 0.062); g.translate(L1 / 2, 0, 0); const m = new THREE.Mesh(g, MAT.yellow); m.castShadow = SHADOWS; m.receiveShadow = SHADOWS; boom.add(m); }
-    const stick = new THREE.Group(); stick.position.x = L1; boom.add(stick);
-    addCyl(stick, 0.03, 0.03, 0.075, 12, MAT.trim, 0, 0, 0, 'z');
-    { const g = new THREE.BoxGeometry(L2 + 0.1, 0.06, 0.05); g.translate((L2 - 0.1) / 2, 0, 0); const m = new THREE.Mesh(g, MAT.yellow); m.castShadow = SHADOWS; m.receiveShadow = SHADOWS; stick.add(m); }
-    const bucket = new THREE.Group(); bucket.position.x = L2; stick.add(bucket);
-    addBox(bucket, 0.13, 0.085, 0.125, MAT.steel, 0.075, 0.01, 0);
-    addBox(bucket, 0.04, 0.05, 0.06, MAT.yellow, 0.01, 0.04, 0);
-    for (const tz of [-0.045, 0, 0.045]) addBox(bucket, 0.03, 0.014, 0.016, MAT.trim, 0.152, -0.02, tz);
-    const rodGeo = new THREE.CylinderGeometry(0.016, 0.016, 1, 8);
-    const rodA = new THREE.Mesh(rodGeo, MAT.chrome), rodB = new THREE.Mesh(rodGeo, MAT.chrome);
-    rodA.castShadow = SHADOWS; rodB.castShadow = SHADOWS; house.add(rodA, rodB);
-    return { root, house, boom, stick, bucket, rodA, rodB };
-  }
-  // patrol / motoniveladora (frente = +x local)
-  function makeGrader() {
-    const root = new THREE.Group();
-    const wheelGeo = new THREE.CylinderGeometry(0.078, 0.078, 0.052, 18); wheelGeo.rotateX(Math.PI / 2);
-    const hubGeo = new THREE.CylinderGeometry(0.034, 0.034, 0.056, 10); hubGeo.rotateX(Math.PI / 2);
-    const wheels = [];
-    const mkWheel = (x, z, steer) => { const g = new THREE.Group(); g.position.set(x, 0.078, z); root.add(g); const w = new THREE.Mesh(wheelGeo, MAT.dark); w.castShadow = SHADOWS; w.receiveShadow = SHADOWS; g.add(w); w.add(new THREE.Mesh(hubGeo, MAT.yellow)); wheels.push({ g, w, steer }); };
-    mkWheel(0.52, -0.135, true); mkWheel(0.52, 0.135, true);
-    for (const x of [-0.235, -0.405]) { mkWheel(x, -0.142, false); mkWheel(x, 0.142, false); }
-    addBox(root, 0.09, 0.08, 0.22, MAT.yellow, 0.575, 0.12, 0);
-    addBox(root, 0.6, 0.055, 0.075, MAT.yellow, 0.27, 0.205, 0);
-    const blade = new THREE.Group(); blade.position.set(0.1, 0.052, 0); blade.rotation.y = 0.42; root.add(blade);
-    addBox(blade, 0.034, 0.072, 0.5, MAT.steel, 0, 0, 0);
-    addBox(blade, 0.012, 0.014, 0.5, MAT.trim, 0.02, -0.03, 0);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.011, 6, 22), MAT.trim); ring.rotation.x = Math.PI / 2; ring.position.set(0.13, 0.125, 0); ring.castShadow = SHADOWS; root.add(ring);
-    addBox(root, 0.04, 0.09, 0.03, MAT.trim, 0.13, 0.165, 0);
-    addBox(root, 0.5, 0.1, 0.24, MAT.yellow, -0.3, 0.17, 0);
-    const cab = new THREE.Group(); cab.position.set(-0.08, 0.22, 0); root.add(cab);
-    addBox(cab, 0.17, 0.17, 0.2, MAT.glass, 0, 0.085, 0);
-    addBox(cab, 0.19, 0.02, 0.22, MAT.yellow, 0, 0.18, 0);
-    addBox(cab, 0.18, 0.035, 0.21, MAT.yellow, 0, 0.017, 0);
-    addBox(cab, 0.02, 0.17, 0.21, MAT.yellow, -0.075, 0.085, 0);
-    addBox(root, 0.3, 0.13, 0.22, MAT.yellow, -0.345, 0.285, 0);
-    addBox(root, 0.012, 0.1, 0.18, MAT.trim, -0.497, 0.285, 0);
-    addCyl(root, 0.011, 0.011, 0.1, 8, MAT.trim, -0.3, 0.39, 0.07);
-    addDecal(root, 0.075, -0.33, 0.29, 0.1111, 1); addDecal(root, 0.075, -0.33, 0.29, -0.1111, -1);
-    return { root, wheels };
-  }
-  const EXC = makeExcavator(); scene.add(EXC.root);
-  const GRD = makeGrader(); scene.add(GRD.root);
+  /* ================= máquinas (kit compartilhado com a frota, em maquinas3d.js) ================= */
+  const K = KIT.criarKit(THREE, { SHADOWS });
+  const EXC = K.makeExcavator(); scene.add(EXC.root);
+  const GRD = K.makeGrader(); scene.add(GRD.root);
   EXC.root.rotation.order = 'YZX'; GRD.root.rotation.order = 'YZX';
   EXC.root.visible = false; GRD.root.visible = false;
   // no celular, sem sombra em tempo real: uma mancha macia sob cada máquina
@@ -817,14 +704,6 @@ void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float a = 1.0 - 
     if (blobs) { const b = blobs[0]; b.visible = pg > 0; b.position.set(G.x, (hf + hr) / 2 + 0.006, G.z); b.rotation.y = -G.psi; b.material.opacity = ss(0, 1, pg); }
   }
   /* ---------- escavadeira ---------- */
-  function ik(wx, wy) {
-    let D = Math.hypot(wx, wy); const a = Math.atan2(wy, wx); D = clamp(D, 0.2, L1 + L2 - 0.004);
-    const cb = clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1); const th1 = a + Math.acos(cb);
-    const ex = L1 * Math.cos(th1), ey = L1 * Math.sin(th1);
-    return [th1, Math.atan2(D * Math.sin(a) - ey, D * Math.cos(a) - ex)];
-  }
-  function placeRod(m, ax, ay, bx, by, z) { const dx = bx - ax, dy = by - ay; m.position.set((ax + bx) / 2, (ay + by) / 2, z); m.rotation.set(0, 0, Math.atan2(dy, dx) - Math.PI / 2); m.scale.set(1, Math.hypot(dx, dy), 1); }
-  const rot = (th, a, b) => [a * Math.cos(th) - b * Math.sin(th), a * Math.sin(th) + b * Math.cos(th)];
   const CAM_DIR = Math.atan2(Math.cos(38 * Math.PI / 180), Math.sin(38 * Math.PI / 180)); // da máquina para a câmera
   function placeExcavator(dt) {
     const pe = entT0 === null ? 0 : clamp((clock - entT0 - 0.7) / 0.7, 0, 1);
@@ -841,13 +720,7 @@ void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float a = 1.0 - 
     const r = lerp(0.72, 0.96, w);
     const p = { x: EX.x + Math.cos(EX.yaw) * r, z: EX.z + Math.sin(EX.yaw) * r, y: gy + lerp(0.3, 0.86, w) + 0.018 * Math.sin(clock * 1.3) * (1 - w), g: lerp(G_TRAVEL, G_DUMP, w) + 0.06 * Math.sin(clock * 0.9) * (1 - w) + 0.45 * Math.sin(Math.max(0, sal) * 10) * w };
     EXC.house.rotation.y = -angWrap(EX.yaw - EX.psi);
-    const u = r - 0.16, v = p.y - (gy + 0.25);
-    const [th1, th2] = ik(u - BK * Math.cos(p.g), v - BK * Math.sin(p.g));
-    EXC.boom.rotation.z = th1; EXC.stick.rotation.z = th2 - th1; EXC.bucket.rotation.z = p.g - th2;
-    const pvx = 0.16, pvy = 0.1;
-    const B = rot(th1, 0.36, -0.05), C = rot(th1, 0.44, 0.055), E = rot(th1, L1, 0), Dd = rot(th2, -0.09, 0.035);
-    placeRod(EXC.rodA, 0.1, 0.02, pvx + B[0], pvy + B[1], 0.04);
-    placeRod(EXC.rodB, pvx + C[0], pvy + C[1], pvx + E[0] + Dd[0], pvy + E[1] + Dd[1], 0.04);
+    K.poseExcavatorArm(EXC, r - 0.16, p.y - (gy + 0.25), p.g);
     if (blobs) { const b = blobs[1]; b.visible = pe > 0; b.position.set(EX.x, gy - dropY(pe) + 0.006, EX.z); b.rotation.y = -EX.psi; b.material.opacity = ss(0, 1, pe); }
   }
 
