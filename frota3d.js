@@ -32,7 +32,9 @@ function falhar(err) {
         .then(([THREE, KIT]) => { if (!window.__frotaFalhou && raiz.classList.contains('m3d')) return montar(THREE, KIT, tela); })
         .then(() => clearTimeout(limite), (err) => { clearTimeout(limite); falhar(err); });
     }, { rootMargin: '150% 0px' });
-    io.observe(secao);
+    // montar a frota trava a página por quase 1 s num celular: só começa depois da abertura e da entrada do topo
+    const observar = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => io.observe(secao), { timeout: 1500 }) : io.observe(secao)), 1800);
+    if (window.__introFim || !document.getElementById('intro')) observar(); else addEventListener('intro:fim', observar, { once: true });
   }
 }
 

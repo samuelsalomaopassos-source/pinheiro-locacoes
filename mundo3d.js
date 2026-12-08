@@ -1034,12 +1034,17 @@ void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float a = 1.0 - 
   /* ================= início ================= */
   fit();
   tick(0);
-  renderer.compile(scene, camera);
-  renderer.render(scene, camera);
-  canvas.classList.add('on');
-  window.__mundoPronto = true;
-  dispatchEvent(new Event('mundo:pronto'));
-  if (window.__introFim || !document.getElementById('intro')) entrar(); else addEventListener('intro:fim', entrar, { once: true });
+  const comecar = () => {
+    if (dead || window.__mundoFalhou) return;
+    try { renderer.render(scene, camera); } catch (err) { dead = true; falhar(err); return; }
+    canvas.classList.add('on');
+    window.__mundoPronto = true;
+    dispatchEvent(new Event('mundo:pronto'));
+    if (window.__introFim || !document.getElementById('intro')) entrar(); else addEventListener('intro:fim', entrar, { once: true });
+  };
+  // os shaders compilam em paralelo (KHR_parallel_shader_compile): a abertura não trava esperando a placa de vídeo
+  if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(comecar, (err) => { dead = true; falhar(err); });
+  else { renderer.compile(scene, camera); comecar(); }
 
   // gancho de teste, só no localhost (o painel do navegador fica oculto e segura o requestAnimationFrame)
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__mundo = {

@@ -365,15 +365,30 @@ footer .name .ch:hover{transform:translateY(-14%);color:var(--accent)}
 .intro-m.baixo{top:var(--h);bottom:0;background:radial-gradient(120% 120% at 50% 0%,#1b2552 0%,#121a40 50%,#0b1130 100%)}
 .intro-sol{position:absolute;left:50%;bottom:-170px;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:radial-gradient(circle,rgba(240,188,46,.38),rgba(240,188,46,0) 62%);animation:inSol 2.2s cubic-bezier(.22,1,.36,1) both}
 .intro-logo{position:absolute;left:50%;bottom:clamp(64px,10svh,96px);width:clamp(150px,21vw,230px);height:auto;transform:translateX(-50%);overflow:visible;animation:inFlut 3.2s 2.6s ease-in-out infinite}
-.intro-logo svg{display:block;width:100%;height:auto;overflow:visible;animation:inChega 1.1s .15s cubic-bezier(.34,1.56,.64,1) both,inEncaixe .5s 2s cubic-bezier(.34,1.56,.64,1)}
-.intro-logo path{fill:none;stroke-width:15;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1}
-.intro-logo .p{stroke:#0F1636;animation:inTraco 1.1s .3s cubic-bezier(.65,0,.35,1) forwards,inPecaP 1.5s .3s cubic-bezier(.22,1,.36,1) both}
-.intro-logo .l{stroke:#F0BC2E;animation:inTraco 1.1s .8s cubic-bezier(.65,0,.35,1) forwards,inPecaL 1.4s .8s cubic-bezier(.34,1.4,.64,1) both}
+/* o símbolo é montado só com transform e opacity (rodam no compositor): enquanto o 3D e os scripts carregam
+   a página fica ocupada, e um traço feito com stroke-dashoffset congelava e saltava. Os segmentos (.seg)
+   crescem com scale; no fim de cada peça entra o SVG com os cantos exatos. */
+.intro-arte{position:relative;width:100%;aspect-ratio:1;animation:inChega 1.1s .15s cubic-bezier(.34,1.56,.64,1) both,inEncaixe .5s 2s cubic-bezier(.34,1.56,.64,1)}
+.intro-arte .peca{position:absolute;inset:0}
+.intro-arte .peca.p{color:#0F1636;animation:inPecaP 1.5s .3s cubic-bezier(.22,1,.36,1) both}
+.intro-arte .peca.l{color:#F0BC2E;animation:inPecaL 1.4s .8s cubic-bezier(.34,1.4,.64,1) both}
+.intro-arte svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0}
+.intro-arte path{fill:none;stroke:currentColor;stroke-width:15;stroke-linejoin:miter}
+.intro-arte .seg{position:absolute;height:10%;background:currentColor;scale:0 1}
+.intro-arte .junta{position:absolute;inset:0;background:currentColor;opacity:0}
+.intro-calma .intro-arte svg{opacity:1}
+.intro-calma .intro *{animation:none!important}
+.intro-calma .intro-palavra span{transform:none}
+.intro-calma .intro-serv{opacity:1}
+.intro-calma .intro-hz{transform:translateX(-50%) scaleX(1)}
 .intro-logo .onda{position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #F0BC2E;transform:translate(-50%,-50%) scale(.6);opacity:0;animation:inOnda 1.1s 2.05s cubic-bezier(.22,1,.36,1)}
 .intro-logo .onda.b{border-color:rgba(15,22,54,.35);animation-delay:2.2s}
 @keyframes inChega{from{transform:scale(.55) rotate(-14deg);opacity:0}60%{opacity:1}to{transform:none}}
-@keyframes inPecaP{from{transform:translate(-34px,-18px)}to{transform:none}}
-@keyframes inPecaL{from{transform:translate(38px,26px)}to{transform:none}}
+@keyframes inPecaP{from{transform:translate(-22.7%,-12%)}to{transform:none}}
+@keyframes inPecaL{from{transform:translate(25.3%,17.3%)}to{transform:none}}
+@keyframes inCresce{to{scale:1 1}}
+@keyframes inSome{to{opacity:0}}
+@keyframes inMostra{to{opacity:1}}
 @keyframes inEncaixe{0%{transform:scale(1)}35%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
 @keyframes inOnda{0%{opacity:.9;transform:translate(-50%,-50%) scale(.7)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}}
 @keyframes inFlut{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
@@ -381,7 +396,7 @@ footer .name .ch:hover{transform:translateY(-14%);color:var(--accent)}
 .intro-relevo path{fill:none;stroke:#0F1636;stroke-width:1.3;opacity:.5;vector-effect:non-scaling-stroke}
 .intro-relevo path.o{stroke:#d9a520;stroke-width:1.8;opacity:1}
 .intro-hz{position:absolute;left:50%;top:var(--h);width:min(80vw,580px);height:3px;margin-top:-1.5px;border-radius:3px;overflow:hidden;background:rgba(240,188,46,.22);transform:translateX(-50%) scaleX(0);animation:inLinha .9s .1s cubic-bezier(.22,1,.36,1) forwards}
-.intro-carga{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#b8860b,#F0BC2E 45%,#ffe7a0 60%,#F0BC2E 75%,#b8860b)}
+.intro-carga{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#b8860b,#F0BC2E 45%,#ffe7a0 60%,#F0BC2E 75%,#b8860b)}
 .intro-marca{position:absolute;left:0;right:0;top:clamp(26px,6svh,56px);margin:0;text-align:center;color:#f4f5f8}
 .intro-palavra{display:block;overflow:hidden;padding:.08em 0 .04em;font:800 clamp(30px,6vw,78px)/.95 var(--display);letter-spacing:-.04em;text-transform:uppercase}
 .intro-palavra span{display:inline-block;transform:translateY(110%);animation:inSobe .9s .3s cubic-bezier(.22,1,.36,1) forwards}
@@ -394,15 +409,13 @@ footer .name .ch:hover{transform:translateY(-14%);color:var(--accent)}
 .intro.sai .intro-m.cima{transform:translateY(-100%)}
 .intro.sai .intro-m.baixo{transform:translateY(100%)}
 .intro.sai .intro-hz{opacity:0;transition:opacity .3s ease}
-.intro-visto .intro *{animation-duration:.01s!important;animation-delay:0s!important}
 @keyframes inSeg{to{visibility:hidden;opacity:0}}
 @keyframes inSol{from{transform:translateY(120px);opacity:0}}
-@keyframes inTraco{to{stroke-dashoffset:0}}
 @keyframes inLinha{to{transform:translateX(-50%) scaleX(1)}}
 @keyframes inSobe{to{transform:none}}
 @keyframes inAparece{to{opacity:1}}
 @media (max-width:860px){.intro-serv{letter-spacing:.14em;gap:8px;font-size:10px}.intro-serv i{width:4px;height:4px}}
-@media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important}.intro-m{transition:opacity .4s ease!important}.intro.sai .intro-m{transform:none!important;opacity:0}}
+@media (prefers-reduced-motion:reduce){.intro-m{transition:opacity .4s ease!important}.intro.sai .intro-m{transform:none!important;opacity:0}}
 </style>
 </head>
 <body>
@@ -411,7 +424,9 @@ footer .name .ch:hover{transform:translateY(-14%);color:var(--accent)}
 
 <div class="intro" id="intro" aria-hidden="true">
   <div class="intro-m cima"><div class="intro-sol"></div>
-    <div class="intro-logo"><i class="onda"></i><i class="onda b"></i><svg viewBox="0 0 150 150"><path class="p" pathLength="1" d="M35 106V47l41-24 42 24v26L77 96"/><path class="l" pathLength="1" d="M53 49v60l23 13 42-24V84"/></svg></div>
+    <div class="intro-logo"><i class="onda"></i><i class="onda b"></i><div class="intro-arte" id="introArte">
+      <div class="peca p"><svg viewBox="0 0 150 150"><path d="M35 106V47l41-24 42 24v26L77 96"/></svg></div>
+      <div class="peca l"><svg viewBox="0 0 150 150"><path d="M53 49v60l23 13 42-24V84"/></svg></div></div></div>
     <svg class="intro-relevo" id="introRelevo" viewBox="0 0 580 70" preserveAspectRatio="none"><path/><path/><path class="o"/></svg></div>
   <div class="intro-m baixo">
     <p class="intro-marca"><span class="intro-palavra a"><span>Pinheiro</span></span><span class="intro-palavra b"><span>Locações</span></span>
@@ -426,38 +441,59 @@ footer .name .ch:hover{transform:translateY(-14%);color:var(--accent)}
 (function(){"use strict";
 var raiz=document.documentElement,intro=document.getElementById("intro");if(!intro)return;
 var visto=false;try{visto=sessionStorage.getItem("plIntro")==="1"}catch(_){}
-var reduz=matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(visto)raiz.classList.add("intro-visto");raiz.classList.add("intro-on");
+var reduz=matchMedia("(prefers-reduced-motion: reduce)").matches,calma=visto||reduz;
+if(visto)raiz.classList.add("intro-visto");if(calma)raiz.classList.add("intro-calma");raiz.classList.add("intro-on");
 var carga=document.getElementById("introCarga"),pct=document.getElementById("introPct"),txt=document.getElementById("introTxt"),
     rel=[].slice.call(document.querySelectorAll("#introRelevo path"));
-var inicio=Date.now(),minimo=visto?500:reduz?900:3400,limite=visto?4000:7500;
-var etapas=3,feitas=0,real=0,mostrado=0,acabou=false;
-function conta(){feitas++;real=Math.min(1,feitas/etapas)}
-(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(conta,conta);
-var pagina=new Promise(function(ok){if(document.readyState==="complete"){conta();ok()}else addEventListener("load",function(){conta();ok()},{once:true})});
-/* terceira etapa: com o topo 3D, espera o primeiro quadro do bloco; sem ele (ou se falhar), espera a foto do topo */
-var foto=new Promise(function(ok){var feito=false;function fim(){if(feito)return;feito=true;conta();ok()}
+/* o relógio da abertura conta do primeiro quadro desenhado (no celular ele demora a sair, e a abertura encurtava) */
+var inicio=0,minimo=visto?500:reduz?900:2900,limite=visto?4000:7500,acabou=false;
+var visivel=new Promise(function(ok){requestAnimationFrame(function(){inicio=Date.now();ok()})});
+/* traço do símbolo: cada trecho é um segmento que cresce com scale, no ritmo do traço antigo (ease in-out de 1,1 s) */
+var arte=document.getElementById("introArte");
+if(arte&&!calma){var inv=function(c){return c<.5?Math.cbrt(c/4):1-Math.cbrt(2*(1-c))/2};
+  [[".p",[[35,106],[35,47],[76,23],[118,47],[118,73],[77,96]],.3],[".l",[[53,49],[53,109],[76,122],[118,98],[118,84]],.8]].forEach(function(d){
+    var peca=arte.querySelector(".peca"+d[0]),svg=peca.querySelector("svg"),P=d[1],ini=d[2],T=1.1,fim=ini+T,ls=[],tot=0,acc=0,i;
+    for(i=1;i<P.length;i++){ls.push(Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));tot+=ls[i-1]}
+    for(i=0;i<ls.length;i++){var a=P[i],b=P[i+1],L=ls[i],e0=i?.8:0,e1=i<ls.length-1?.8:0,t0=T*inv(acc/tot);acc+=L;
+      var t1=T*inv(Math.min(1,acc/tot)),s=document.createElement("i");s.className="seg";
+      s.style.cssText="left:"+((a[0]-e0)/1.5)+"%;top:"+((a[1]-7.5)/1.5)+"%;width:"+((L+e0+e1)/1.5)+"%;transform-origin:"+(e0/(L+e0+e1)*100)+"% 50%;rotate:"+(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI)+"deg;animation:inCresce "+Math.max(.01,t1-t0).toFixed(3)+"s "+(ini+t0).toFixed(3)+"s linear forwards,inSome 0s "+fim+"s forwards";
+      peca.insertBefore(s,svg);
+      /* canto em cunha (miter), igual ao do SVG: entra quando o traço chega à quina */
+      if(i<ls.length-1){var c=P[i+2],d1=[(b[0]-a[0])/L,(b[1]-a[1])/L],L2=ls[i+1],d2=[(c[0]-b[0])/L2,(c[1]-b[1])/L2],
+        n1=[-d1[1],d1[0]],n2=[-d2[1],d2[0]],sg=(d2[0]*n1[0]+d2[1]*n1[1])>0?-1:1,
+        A=[b[0]+7.5*sg*n1[0],b[1]+7.5*sg*n1[1]],B=[b[0]+7.5*sg*n2[0],b[1]+7.5*sg*n2[1]],
+        cr=d1[0]*d2[1]-d1[1]*d2[0],tt=((B[0]-A[0])*d2[1]-(B[1]-A[1])*d2[0])/cr,M=[A[0]+tt*d1[0],A[1]+tt*d1[1]],
+        pc=function(q){return (q[0]/1.5).toFixed(2)+"% "+(q[1]/1.5).toFixed(2)+"%"},j=document.createElement("i");
+        j.className="junta";j.style.cssText="clip-path:polygon("+[b,A,M,B].map(pc).join(",")+");animation:inMostra 0s "+(ini+t1).toFixed(3)+"s forwards,inSome 0s "+fim+"s forwards";
+        peca.insertBefore(j,svg)}}
+    svg.style.animation="inMostra 0s "+fim+"s forwards"})}
+var pagina=new Promise(function(ok){if(document.readyState==="complete")ok();else addEventListener("load",function(){ok()},{once:true})});
+/* com o topo 3D, espera o primeiro quadro do bloco; sem ele (ou se falhar), espera a foto do topo */
+var foto=new Promise(function(ok){var feito=false;function fim(){if(feito)return;feito=true;ok()}
   function v(){var i=document.getElementById("hero-img");if(!i)return fim();
     (i.decode?i.decode():Promise.resolve()).catch(function(){}).then(fim)}
   function daFoto(){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",v,{once:true}):v()}
   if(window.__mundoPronto)fim();
   else if(raiz.classList.contains("m3d")){addEventListener("mundo:pronto",fim,{once:true});addEventListener("mundo:falhou",daFoto,{once:true})}
   else daFoto()});
-var frases=[[0,"Ligando as máquinas"],[1300,"Abrindo o terreno"],[2300,"Nivelando"]];
-if(!visto&&!reduz)frases.forEach(function(f){setTimeout(function(){if(!acabou)txt.textContent=f[1]},f[0])});
+var frases=[[0,"Ligando as máquinas"],[1200,"Abrindo o terreno"],[2100,"Nivelando"]];
+visivel.then(function(){if(!calma)frases.forEach(function(f){setTimeout(function(){if(!acabou)txt.textContent=f[1]},f[0])});
+  /* a barra anda por transição de transform (compositor), sem parar quando a página trava; a porcentagem lê a barra */
+  getComputedStyle(carga).transform;carga.style.transition="transform "+(minimo+900)+"ms cubic-bezier(.2,.65,.3,1)";carga.style.transform="scaleX(.94)"});
 /* relevo: três linhas de colinas que achatam com o progresso */
 var pk=[[[.2,.11,1],[.52,.09,.7],[.8,.12,.9]],[[.34,.1,.8],[.66,.13,1]],[[.12,.08,.6],[.45,.12,1],[.9,.07,.5]]];
 function relevo(p,t){var a=Math.pow(1-p,1.4);rel.forEach(function(el,i){var d="";for(var k=0;k<=58;k++){var u=k/58,h=0,e=Math.pow(Math.sin(Math.PI*u),1.3);
   pk[i].forEach(function(q){var z=(u-q[0])/q[1];h+=q[2]*Math.exp(-z*z)});h+=.08*Math.sin(u*19+t*1.4+i*2);
   var y=70-i*6-a*e*Math.max(0,h)*(52-i*10);d+=(k?"L":"M")+(u*580).toFixed(1)+" "+Math.min(70,y).toFixed(1)}el.setAttribute("d",d)})}
-(function passo(){if(acabou)return;mostrado+=(real-mostrado)*.12;if(real-mostrado<.004)mostrado=real;
-  var t=Math.min(1,(Date.now()-inicio)/minimo),p=Math.min(mostrado,.1+t*.9);
-  carga.style.setProperty("--p",p.toFixed(3));pct.textContent=Math.round(p*100)+"%";relevo(p,(Date.now()-inicio)/1000);requestAnimationFrame(passo)})();
+/* a mesma curva da transição da barra, calculada aqui (ler o estilo forçaria recalcular a página a cada quadro) */
+function curva(x){var lo=0,hi=1,t=x;for(var k=0;k<16;k++){t=(lo+hi)/2;var u=1-t,X=.6*t*u*u+.9*t*t*u+t*t*t;if(X<x)lo=t;else hi=t}var v=1-t;return 1.95*t*v*v+3*t*t*v+t*t*t}
+function escala(){return inicio?.94*curva(Math.min(1,(Date.now()-inicio)/(minimo+900))):0}
+(function passo(){if(acabou)return;var p=escala();pct.textContent=Math.round(p*100)+"%";relevo(p,inicio?(Date.now()-inicio)/1000:0);requestAnimationFrame(passo)})();
 var espera=function(ms){return new Promise(function(ok){setTimeout(ok,ms)})};
-Promise.race([Promise.all([pagina,foto,espera(minimo)]),espera(limite)]).then(function(){
-  acabou=true;carga.style.setProperty("--p","1");pct.textContent="100%";txt.textContent="Bem-vindo";relevo(1,0);
+Promise.race([Promise.all([pagina,foto,visivel.then(function(){return espera(minimo)})]),visivel.then(function(){return espera(limite)})]).then(function(){
+  acabou=true;carga.style.transition="transform .35s cubic-bezier(.22,1,.36,1)";carga.style.transform="scaleX(1)";pct.textContent="100%";txt.textContent="Bem-vindo";relevo(1,0);
   setTimeout(function(){intro.classList.add("sai");raiz.classList.remove("intro-on");try{sessionStorage.setItem("plIntro","1")}catch(_){}
-    window.__introFim=true;dispatchEvent(new Event("intro:fim"));setTimeout(function(){intro.remove()},1100)},visto?120:450)});
+    window.__introFim=true;dispatchEvent(new Event("intro:fim"));setTimeout(function(){intro.remove()},1100)},calma?120:450)});
 })();
 </script>
 <nav class="nav" id="nav" aria-label="Principal">
@@ -925,7 +961,7 @@ gsap.from('#fname .ch',{yPercent:60,opacity:0,duration:1,ease:'expo.out',stagger
 ScrollTrigger.refresh();
 })();
 </script>
-<script type="module" src="mundo3d.js?v=20261207d"></script>
-<script type="module" src="frota3d.js?v=20261207d" onerror="document.documentElement.classList.add('f2d')"></script>
+<script type="module" src="mundo3d.js?v=20261208a"></script>
+<script type="module" src="frota3d.js?v=20261208a" onerror="document.documentElement.classList.add('f2d')"></script>
 </body>
 </html>
