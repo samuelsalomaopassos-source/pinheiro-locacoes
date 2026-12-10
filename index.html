@@ -352,7 +352,11 @@ footer .name .ch:hover{transform:translateY(-14%);color:var(--accent)}
   footer .name{font-size:17vw}
 }
 @media (max-width:860px){.como p{max-width:none}.como .rb p{max-width:none}}
-@media (min-width:600px) and (max-width:860px){.historia .r3{grid-template-columns:1fr 1fr!important}.como .ra{display:grid!important;grid-template-columns:1fr 1fr;column-gap:24px}.como .ra .t .h2{margin-top:0}}
+@media (min-width:600px) and (max-width:860px){.historia .r3{grid-template-columns:1fr 1fr!important}.como .ra{display:grid!important;grid-template-columns:1fr 1fr;column-gap:24px}.como .ra .t .h2{margin-top:0}
+  /* tablet em pé: a foto e o texto ocupam uma coluna cada (antes a foto herdava "span 4" e ficava com 72 px) */
+  .como .ra figure{grid-column:1}.como .ra .t{grid-column:2}
+  /* tablet em pé: o menu de âncoras cabe na barra e volta a aparecer */
+  .nav a.lk{display:inline-block}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
 }
