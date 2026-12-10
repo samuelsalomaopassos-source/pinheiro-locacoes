@@ -825,7 +825,9 @@ void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float a = 1.0 - 
     for (const p of FIT) { _v.copy(p).applyMatrix4(camera.matrixWorldInverse); x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y); }
     const mob = innerWidth <= 860;
     const top = Math.max(nav ? nav.offsetHeight : 76, levelBox.offsetTop + levelBox.offsetHeight) + (mob ? 10 : 14);
-    const bot = Math.min(H - 40, ground.offsetTop - (mob ? 8 : 14));
+    // no celular o título fica na frente do 3D: a ponta do bloco pode passar por trás da metade de cima de "PINHEIRO"
+    const ln1 = mob && ground.querySelector('.ln');
+    const bot = Math.min(H - 40, ground.offsetTop + (ln1 ? ln1.offsetHeight * 0.5 : 0) - (mob ? 8 : 14));
     const side = mob ? 10 : Math.max(24, W * 0.05);
     const rw = Math.max(100, W - 2 * side), rh = Math.max(110, bot - top);
     // faixa livre entre a barra e o título (no celular é o encaixe; no PC é o mínimo garantido)

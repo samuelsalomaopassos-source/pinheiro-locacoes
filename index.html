@@ -314,7 +314,7 @@ footer .name .ch:hover{transform:translateY(-14%);color:var(--accent)}
   .hero .ph,.hero .tint{height:58%}
   .hero .ph img{object-position:50% 0%}
   .ridges{top:30%;height:70%}
-  .hero .ground{grid-template-columns:minmax(0,1fr);gap:22px;bottom:96px}
+  .hero .ground{grid-template-columns:minmax(0,1fr);gap:22px;bottom:clamp(28px,5svh,96px)}
   .hero .ln{font-size:12.8vw}
   .level{top:84px;left:var(--m);right:var(--m);justify-content:space-between;font-size:12px;padding:7px 10px;gap:8px}
   .level .bar{flex:1}
@@ -1033,7 +1033,7 @@ gsap.from('#fname .ch',{yPercent:60,opacity:0,duration:1,ease:'expo.out',stagger
 ScrollTrigger.refresh();
 })();
 </script>
-<script type="module" src="mundo3d.js?v=20261208a"></script>
+<script type="module" src="mundo3d.js?v=20261210a"></script>
 <script type="module" src="frota3d.js?v=20261208a" onerror="document.documentElement.classList.add('f2d')"></script>
 </body>
 </html>
